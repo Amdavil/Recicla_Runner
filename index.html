@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Recicla Runner – Demo HTML5</title>
+  <style>
+    :root { color-scheme: dark; }
+    html, body { margin:0; height:100%; background:#0b1220; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji"; }
+    .wrap { display:flex; flex-direction:column; gap:10px; align-items:center; padding:12px; }
+    #game { background:#0f172a; border:1px solid #223; border-radius:12px; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+    .hud { display:flex; flex-wrap:wrap; gap:12px; color:#cdd7ee; max-width:1080px; }
+    .card { background:#11192e; border:1px solid #223; border-radius:10px; padding:10px 12px; }
+    .btn { appearance:none; padding:8px 12px; border-radius:8px; border:1px solid #344; background:#1a2641; color:#cdd7ee; cursor:pointer; }
+    .btn:active { transform:translateY(1px); }
+    small { opacity:.8 }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1 style="color:#e2e8f0;margin:8px 0 0">♻️ Recicla Runner – Demo HTML5</h1>
+    <small>Controles: Flechas ← ↑ → ↓ • Deposita sobre las canecas</small>
+    <canvas id="game" width="1080" height="608"></canvas>
+    <div class="hud">
+      <div class="card" style="flex:1 1 260px"><b>Objetivo:</b> recoge residuos y clasifícalos. La puntuación depende de su reciclabilidad y limpieza.</div>
+      <div class="card" style="flex:1 1 200px"><b>Puntuación:</b>
+        <ul style="margin:6px 0 0 18px">
+          <li>Base = índice×100</li>
+          <li>Combo hasta ×5</li>
+          <li>Sucio −60% valor</li>
+          <li>Error: −30 pts</li>
+        </ul>
+      </div>
+      <div class="card" style="flex:1 1 200px"><b>Canecas:</b> Reciclables, No reciclables, Orgánicos.</div>
+      <div class="card" style="flex:1 1 160px"><button class="btn" id="btnPause">Pausar</button> <button class="btn" id="btnRestart">Reiniciar</button></div>
+    </div>
+  </div>
+
+  <script>
+  // --- Datos de materiales y canecas ---
+  const MATERIALS = [
+    { key:'aluminum', label:'Lata Aluminio', color:'#FFC107', r:0.95, tip:'El aluminio puede reciclarse infinitas veces.' },
+    { key:'glass', label:'Botella Vidrio', color:'#00BCD4', r:0.90, tip:'El vidrio mantiene su calidad tras reciclarse.' },
+    { key:'pet', label:'Botella PET', color:'#4CAF50', r:0.80, tip:'Lava y aplasta las botellas PET.' },
+    { key:'cardboard', label:'Cartón', color:'#8D6E63', r:0.70, tip:'Evita que se moje: el cartón húmedo pierde valor.' },
+    { key:'steel', label:'Chatarra Acero', color:'#9E9E9E', r:0.75, tip:'El acero se separa con imanes.' },
+    { key:'tetrapak', label:'TetraPak', color:'#3F51B5', r:0.35, tip:'Busca puntos especializados para TetraPak.' },
+    { key:'pvc', label:'PVC', color:'#9C27B0', r:0.25, tip:'No mezclar con otros plásticos.' },
+    { key:'mlp', label:'Plástico Multicapa (MLP)', color:'#E91E63', r:0.10, tip:'Prefiere envases monomaterial.' },
+    { key:'eps', label:'Icopor (EPS)', color:'#FFFFFF', r:0.08, tip:'Voluminoso; intenta reutilizar/compactar.' },
+    { key:'organic', label:'Orgánico', color:'#43A047', r:0.00, tip:'Llévalo a compost/recogida orgánica.' },
+  ];
+
+  const BINS = [
+    { key:'recyclable', label:'Reciclables', color:'#2E7D32', accepts:['aluminum','glass','pet','cardboard','steel','tetrapak'] },
+    { key:'nonrecyclable', label:'No reciclables', color:'#B71C1C', accepts:['mlp','eps','pvc'] },
+    { key:'organic', label:'Orgánicos', color:'#558B2F', accepts:['organic'] },
+  ];
+
+  // --- Juego base en Canvas ---
+  const W = 1080, H = 608;
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+
+  const state = {
+    player: { x: 80, y: 80, w: 28, h: 28, speed: 3.2 },
+    keys: {},
+    items: [],
+    carry: null,
+    bins: [],
+    score: 0,
+    combo: 1,
+    timeLeft: 120,
+    level: 1,
+    paused: false,
+    lastTip: 0,
+    tip: 'Recoge y clasifica. ¡Deposita bien!'
+  };
+
+  // Canecas al fondo
+  const binY = H - 100;
+  const binW = 260, binH = 80, margin = 30;
+  for (let i=0;i<BINS.length;i++) {
+    const x = margin + i*(binW+margin);
+    state.bins.push({ x, y: binY, w: binW, h: binH, def: BINS[i] });
+  }
+
+  function spawnItems(n=18) {
+    for (let i=0;i<n;i++) {
+      const def = MATERIALS[(Math.random()*MATERIALS.length)|0];
+      const x = 80 + Math.random()*(W-160);
+      const y = 80 + Math.random()*(H-220);
+      const dirty = Math.random()<0.18;
+      state.items.push({ x, y, w:22, h:22, def, dirty });
+    }
+  }
+  spawnItems(24);
+
+  // --- Input ---
+  addEventListener('keydown', e=>{ state.keys[e.key]=true; if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault(); });
+  addEventListener('keyup', e=>{ state.keys[e.key]=false; });
+
+  // --- Colisiones ---
+  function aabb(a,b){ return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y; }
+
+  // --- Lógica ---
+  let last = performance.now();
+  let secondAcc=0;
+  function loop(now){
+    const dt = Math.min(16, now-last); last = now; // ms
+    if (!state.paused) update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  function update(dt){
+    // Tiempo
+    secondAcc += dt; if (secondAcc>=1000) { secondAcc=0; state.timeLeft--; if (state.timeLeft<=0) endLevel(); }
+
+    // Movimiento
+    const p = state.player, s = p.speed;
+    if (state.keys['ArrowLeft']) p.x -= s; if (state.keys['ArrowRight']) p.x += s;
+    if (state.keys['ArrowUp']) p.y -= s; if (state.keys['ArrowDown']) p.y += s;
+    p.x = Math.max(6, Math.min(W-p.w-6, p.x));
+    p.y = Math.max(6, Math.min(H-p.h-6, p.y));
+
+    // Seguir objeto cargado
+    if (state.carry) { state.carry.x = p.x; state.carry.y = p.y - 30; }
+
+    // Recoger
+    if (!state.carry) {
+      for (let i=0;i<state.items.length;i++) {
+        const it = state.items[i];
+        if (aabb({x:p.x,y:p.y,w:p.w,h:p.h}, it)) { state.carry = it; state.items.splice(i,1); setTip(it.def.tip); break; }
+      }
+    }
+
+    // Depositar
+    if (state.carry) {
+      for (const bin of state.bins) {
+        if (aabb({x:p.x,y:p.y,w:p.w,h:p.h}, bin)) {
+          const ok = bin.def.accepts.includes(state.carry.def.key);
+          deposit(ok, bin.def.key);
+          break;
+        }
+      }
+    }
+  }
+
+  function setTip(t){ state.tip = t; state.lastTip = performance.now(); }
+
+  function deposit(correct, binKey){
+    const def = state.carry.def; const dirty = state.carry.dirty;
+    let base = Math.round(def.r*100);
+    if (dirty && binKey!=='organic' && correct) base = Math.round(base*0.4);
+    const delta = correct ? Math.max(1, Math.round(base*state.combo)) : -30;
+    state.score += delta;
+    state.combo = correct ? Math.min(5, state.combo+0.25) : 1;
+    setTip((correct?'+':'')+delta + (correct? ' ✅ Bien clasificado':' ❌ Contenedor incorrecto'));
+    // Liberar y reponer
+    state.carry = null;
+    setTimeout(()=>spawnItems(1), 350);
+  }
+
+  function endLevel(){
+    state.paused = true;
+    setTip(`Nivel ${state.level} finalizado. Puntaje ${state.score}. Pulsa Reiniciar para repetir.`);
+  }
+
+  // --- Render ---
+  function render(){
+    // Fondo y cuadricula
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle = '#1b2a44'; ctx.lineWidth=1;
+    for (let x=0;x<W;x+=32){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+    for (let y=0;y<H;y+=32){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+    // Canecas
+    for (const b of state.bins){
+      ctx.fillStyle = b.def.color; ctx.strokeStyle = '#000'; ctx.lineWidth=2;
+      roundRect(ctx, b.x, b.y, b.w, b.h, 10, true, true);
+      ctx.fillStyle = '#e9eefc'; ctx.font = '16px system-ui'; ctx.textAlign='center';
+      ctx.fillText(b.def.label, b.x+b.w/2, b.y+b.h-10);
+    }
+
+    // Items
+    for (const it of state.items){
+      ctx.fillStyle = it.def.color; ctx.strokeStyle = '#000'; ctx.lineWidth=2;
+      roundRect(ctx, it.x, it.y, it.w, it.h, 6, true, true);
+      if (it.dirty){ ctx.fillStyle = 'rgba(250,128,114,0.9)'; ctx.beginPath(); ctx.arc(it.x+it.w/2, it.y-6, 5, 0, Math.PI*2); ctx.fill(); }
+    }
+
+    // Player
+    const p = state.player;
+    ctx.fillStyle = '#FFEB3B'; ctx.strokeStyle = '#000'; ctx.lineWidth=2;
+    roundRect(ctx, p.x, p.y, p.w, p.h, 6, true, true);
+
+    // HUD
+    ctx.fillStyle = 'rgba(0,0,0,0.35)'; roundRect(ctx, W-260, 14, 240, 100, 8, true, false);
+    ctx.fillStyle = '#cdd7ee'; ctx.font = '14px monospace'; ctx.textAlign='left';
+    ctx.fillText(`Nivel: ${state.level}`, W-248, 36);
+    ctx.fillText(`Tiempo: ${Math.max(0,state.timeLeft)}s`, W-248, 56);
+    ctx.fillText(`Puntaje: ${state.score}`, W-248, 76);
+    ctx.fillText(`Combo: x${state.combo.toFixed(1)}`, W-248, 96);
+
+    // TIP
+    if (performance.now() - state.lastTip < 4000){
+      ctx.fillStyle = '#cdd7ee'; ctx.font = '16px system-ui'; ctx.textAlign='left';
+      ctx.fillText('TIP: ' + state.tip, 18, 30);
+    }
+  }
+
+  function roundRect(ctx, x, y, w, h, r, fill, stroke){
+    if (w<2*r) r=w/2; if (h<2*r) r=h/2;
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);
+    ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+    if (fill) ctx.fill(); if (stroke) ctx.stroke();
+  }
+
+  // Botones
+  document.getElementById('btnPause').onclick = () => {
+    state.paused = !state.paused;
+    document.getElementById('btnPause').textContent = state.paused? 'Reanudar':'Pausar';
+  };
+  document.getElementById('btnRestart').onclick = () => {
+    state.score=0; state.combo=1; state.timeLeft=120; state.level=1; state.items.length=0; state.carry=null; spawnItems(24); state.paused=false; setTip('¡Vamos de nuevo!');
+    document.getElementById('btnPause').textContent='Pausar';
+  };
+
+  </script>
+</body>
+</html>
