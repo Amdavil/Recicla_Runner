@@ -3,237 +3,1065 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Recicla Runner – Demo HTML5</title>
+  <title>Polla Mundialista 2026 – Los Pibes de la 12</title>
   <style>
-    :root { color-scheme: dark; }
-    html, body { margin:0; height:100%; background:#0b1220; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji"; }
-    .wrap { display:flex; flex-direction:column; gap:10px; align-items:center; padding:12px; }
-    #game { background:#0f172a; border:1px solid #223; border-radius:12px; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
-    .hud { display:flex; flex-wrap:wrap; gap:12px; color:#cdd7ee; max-width:1080px; }
-    .card { background:#11192e; border:1px solid #223; border-radius:10px; padding:10px 12px; }
-    .btn { appearance:none; padding:8px 12px; border-radius:8px; border:1px solid #344; background:#1a2641; color:#cdd7ee; cursor:pointer; }
-    .btn:active { transform:translateY(1px); }
-    small { opacity:.8 }
+    :root {
+      color-scheme: dark;
+      --bg: #07111f;
+      --panel: rgba(13, 28, 50, 0.88);
+      --panel-2: rgba(20, 42, 71, 0.9);
+      --line: rgba(255, 255, 255, 0.12);
+      --text: #edf6ff;
+      --muted: #9db4d0;
+      --accent: #1fd07d;
+      --accent-2: #20b9ff;
+      --gold: #ffd166;
+      --danger: #ff637d;
+      --ok: #33d69f;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.36);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(31, 208, 125, 0.22), transparent 32rem),
+        radial-gradient(circle at 80% 8%, rgba(32, 185, 255, 0.22), transparent 28rem),
+        linear-gradient(135deg, #07111f 0%, #0b1628 48%, #050912 100%);
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 34px clamp(16px, 4vw, 56px) 28px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -8rem -18rem auto;
+      width: 32rem;
+      height: 32rem;
+      border-radius: 50%;
+      background: repeating-conic-gradient(from 20deg, rgba(255,255,255,0.08) 0 8deg, transparent 8deg 18deg);
+      opacity: 0.38;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.6fr);
+      gap: 22px;
+      align-items: end;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid rgba(31, 208, 125, 0.32);
+      border-radius: 999px;
+      color: #bdf8dd;
+      background: rgba(31, 208, 125, 0.12);
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+
+    h1 {
+      margin: 16px 0 12px;
+      max-width: 980px;
+      font-size: clamp(2.2rem, 7vw, 5.4rem);
+      line-height: .92;
+      letter-spacing: -0.08em;
+    }
+
+    .lead {
+      max-width: 780px;
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      line-height: 1.55;
+    }
+
+    .score-card {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+      box-shadow: var(--shadow);
+    }
+
+    .score-card strong {
+      display: block;
+      font-size: 2.4rem;
+      letter-spacing: -0.06em;
+      color: var(--gold);
+    }
+
+    .score-card span { color: var(--muted); }
+
+    .app {
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 20px;
+      padding: 22px clamp(16px, 4vw, 56px) 44px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,0.035);
+    }
+
+    .panel-header h2, .panel-header h3 {
+      margin: 0;
+      letter-spacing: -0.04em;
+    }
+
+    .panel-header p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .panel-body { padding: 18px 20px 20px; }
+
+    .grid { display: grid; gap: 14px; }
+
+    .two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .field label {
+      display: block;
+      margin-bottom: 7px;
+      color: #cce1fa;
+      font-size: .86rem;
+      font-weight: 750;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      min-height: 42px;
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 13px;
+      background: rgba(255,255,255,0.07);
+      padding: 9px 11px;
+      outline: none;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: rgba(31, 208, 125, 0.75);
+      box-shadow: 0 0 0 3px rgba(31, 208, 125, 0.14);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      color: #04121d;
+      background: var(--accent);
+      font-weight: 850;
+      box-shadow: 0 12px 24px rgba(31, 208, 125, .22);
+    }
+
+    .btn.secondary {
+      color: var(--text);
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    .btn.danger {
+      color: white;
+      background: rgba(255, 99, 125, 0.2);
+      border: 1px solid rgba(255, 99, 125, 0.35);
+      box-shadow: none;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,0.026);
+    }
+
+    .tab {
+      color: var(--muted);
+      background: rgba(255,255,255,0.06);
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-weight: 800;
+    }
+
+    .tab.active {
+      color: #051520;
+      background: var(--gold);
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.09);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: #d9eaff;
+      font-size: .78rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      background: rgba(255,255,255,0.04);
+    }
+
+    tbody tr:hover { background: rgba(255,255,255,0.035); }
+
+    .rank {
+      display: inline-flex;
+      width: 30px;
+      height: 30px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      color: #07111f;
+      background: var(--gold);
+      font-weight: 900;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      color: #dff3ff;
+      background: rgba(32, 185, 255, 0.14);
+      border: 1px solid rgba(32, 185, 255, 0.22);
+      font-size: .78rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .pill.ok { background: rgba(51, 214, 159, .14); border-color: rgba(51, 214, 159, .25); }
+    .pill.warn { background: rgba(255, 209, 102, .14); border-color: rgba(255, 209, 102, .25); color: #ffe7a8; }
+
+    .mini {
+      color: var(--muted);
+      font-size: .86rem;
+      line-height: 1.35;
+    }
+
+    .participant-list {
+      display: grid;
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    .person {
+      display: grid;
+      grid-template-columns: 38px minmax(0,1fr) auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      background: rgba(255,255,255,0.045);
+    }
+
+    .avatar {
+      display: inline-grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04121d;
+      font-weight: 950;
+    }
+
+    .match-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .match {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) auto minmax(180px, 1fr);
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 18px;
+      background: rgba(255,255,255,0.045);
+    }
+
+    .team.right { text-align: right; }
+    .team strong { display: block; }
+
+    .score-inputs {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .score-inputs input {
+      width: 54px;
+      text-align: center;
+      font-weight: 900;
+    }
+
+    .phase-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 18px 0 12px;
+    }
+
+    .phase-title h3 { margin: 0; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .metric {
+      padding: 15px;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 18px;
+      background: var(--panel-2);
+    }
+
+    .metric strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 1.65rem;
+      letter-spacing: -0.05em;
+    }
+
+    .rules {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .empty {
+      padding: 18px;
+      border: 1px dashed rgba(255,255,255,0.18);
+      border-radius: 18px;
+      color: var(--muted);
+      text-align: center;
+      background: rgba(255,255,255,0.035);
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      max-width: 360px;
+      padding: 14px 16px;
+      border: 1px solid rgba(31, 208, 125, .32);
+      border-radius: 18px;
+      color: #dfffee;
+      background: rgba(5, 18, 29, .94);
+      box-shadow: var(--shadow);
+      transform: translateY(130%);
+      transition: transform .2s ease;
+      z-index: 10;
+    }
+
+    .toast.show { transform: translateY(0); }
+
+    @media (max-width: 1080px) {
+      .hero-content, .app { grid-template-columns: 1fr; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 680px) {
+      h1 { letter-spacing: -0.055em; }
+      .cards, .two { grid-template-columns: 1fr; }
+      .match { grid-template-columns: 1fr; }
+      .team.right { text-align: left; }
+      .score-inputs { justify-content: center; }
+      th:nth-child(5), td:nth-child(5), th:nth-child(6), td:nth-child(6) { display:none; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1 style="color:#e2e8f0;margin:8px 0 0">♻️ Recicla Runner – Demo HTML5</h1>
-    <small>Controles: Flechas ← ↑ → ↓ • Deposita sobre las canecas</small>
-    <canvas id="game" width="1080" height="608"></canvas>
-    <div class="hud">
-      <div class="card" style="flex:1 1 260px"><b>Objetivo:</b> recoge residuos y clasifícalos. La puntuación depende de su reciclabilidad y limpieza.</div>
-      <div class="card" style="flex:1 1 200px"><b>Puntuación:</b>
-        <ul style="margin:6px 0 0 18px">
-          <li>Base = índice×100</li>
-          <li>Combo hasta ×5</li>
-          <li>Sucio −60% valor</li>
-          <li>Error: −30 pts</li>
-        </ul>
+  <header class="hero">
+    <div class="hero-content">
+      <div>
+        <span class="kicker">🏆 Copa Mundial FIFA 2026 · Los Pibes de la 12</span>
+        <h1>Polla Mundialista personalizada</h1>
+        <p class="lead">Pronostica marcadores de fase de grupos, simula clasificados, completa llaves hasta la final y deja que la tabla se recalcule automáticamente cada día con los resultados oficiales que vayas cargando.</p>
       </div>
-      <div class="card" style="flex:1 1 200px"><b>Canecas:</b> Reciclables, No reciclables, Orgánicos.</div>
-      <div class="card" style="flex:1 1 160px"><button class="btn" id="btnPause">Pausar</button> <button class="btn" id="btnRestart">Reiniciar</button></div>
+      <aside class="score-card">
+        <span>Próxima actualización diaria</span>
+        <strong id="nextUpdate">00:00</strong>
+        <span id="tournamentStatus">Mundial 2026: del 11 de junio al 19 de julio.</span>
+      </aside>
     </div>
-  </div>
+  </header>
+
+  <main class="app">
+    <aside class="panel">
+      <div class="panel-header">
+        <h2>Administración</h2>
+        <p>Agrega inscritos, escoge quién pronostica y registra marcadores reales al terminar cada partido.</p>
+      </div>
+      <div class="panel-body grid">
+        <div class="grid two">
+          <div class="field">
+            <label for="participantName">Nuevo inscrito</label>
+            <input id="participantName" placeholder="Ej: Pipe" maxlength="28" />
+          </div>
+          <div class="field">
+            <label for="participantAlias">Alias</label>
+            <input id="participantAlias" placeholder="Ej: 10" maxlength="12" />
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="addParticipant">➕ Inscribir</button>
+          <button class="btn secondary" id="seedDemo">Cargar demo</button>
+        </div>
+
+        <div class="field">
+          <label for="activeParticipant">Pronósticos de</label>
+          <select id="activeParticipant"></select>
+        </div>
+
+        <div class="participant-list" id="participantList"></div>
+
+        <div class="panel" style="box-shadow:none; background: rgba(255,255,255,0.035);">
+          <div class="panel-header">
+            <h3>Reglamento de puntos</h3>
+          </div>
+          <div class="panel-body">
+            <ul class="rules">
+              <li><strong>5 pts</strong> por marcador exacto.</li>
+              <li><strong>3 pts</strong> por acertar ganador o empate.</li>
+              <li><strong>1 pt</strong> por acertar diferencia de gol.</li>
+              <li><strong>2 pts</strong> por cada equipo que avance a ronda de 32.</li>
+              <li><strong>4 pts</strong> por cada semifinalista acertado.</li>
+              <li><strong>8 pts</strong> por subcampeón.</li>
+              <li><strong>12 pts</strong> por campeón.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="panel">
+      <nav class="tabs" aria-label="Secciones de la plataforma">
+        <button class="tab active" data-tab="ranking">Tabla</button>
+        <button class="tab" data-tab="predictions">Pronósticos</button>
+        <button class="tab" data-tab="official">Resultados oficiales</button>
+        <button class="tab" data-tab="bracket">Clasificados y llaves</button>
+      </nav>
+
+      <section class="screen active" id="ranking">
+        <div class="panel-header">
+          <h2>Tabla de valoración</h2>
+          <p>Se recalcula al abrir la plataforma, al guardar resultados y cada día a medianoche del navegador.</p>
+        </div>
+        <div class="panel-body grid">
+          <div class="cards">
+            <div class="metric"><strong id="totalPlayers">0</strong><span class="mini">Inscritos</span></div>
+            <div class="metric"><strong id="playedMatches">0</strong><span class="mini">Partidos con resultado</span></div>
+            <div class="metric"><strong id="lockedPredictions">0</strong><span class="mini">Pronósticos cargados</span></div>
+            <div class="metric"><strong>104</strong><span class="mini">Partidos del formato 2026</span></div>
+          </div>
+          <div style="overflow:auto; border-radius:18px; border:1px solid rgba(255,255,255,.1);">
+            <table>
+              <thead>
+                <tr><th>#</th><th>Inscrito</th><th>Puntos</th><th>Exactos</th><th>Resultados</th><th>Avances</th><th>Campeón</th></tr>
+              </thead>
+              <tbody id="rankingBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="predictions">
+        <div class="panel-header">
+          <h2>Pronósticos de marcadores</h2>
+          <p>Guarda marcadores de grupos. Con esos resultados proyectados se calculan clasificados y se habilitan los partidos siguientes hasta campeón y subcampeón.</p>
+        </div>
+        <div class="panel-body">
+          <div class="actions" style="margin-top:0; margin-bottom:12px;">
+            <button class="btn" id="savePredictions">💾 Guardar pronósticos</button>
+            <button class="btn secondary" id="autoFillPredictions">⚡ Autollenar pendientes</button>
+          </div>
+          <div id="predictionMatches" class="match-list"></div>
+        </div>
+      </section>
+
+      <section class="screen" id="official">
+        <div class="panel-header">
+          <h2>Resultados oficiales</h2>
+          <p>Cuando termina un partido, carga el marcador real. La tabla se actualiza automáticamente y se guarda en este navegador.</p>
+        </div>
+        <div class="panel-body">
+          <div class="actions" style="margin-top:0; margin-bottom:12px;">
+            <button class="btn" id="saveOfficial">✅ Guardar resultados</button>
+            <button class="btn secondary" id="simulateToday">📅 Simular resultados hasta hoy</button>
+            <button class="btn danger" id="clearData">Borrar datos locales</button>
+          </div>
+          <div id="officialMatches" class="match-list"></div>
+        </div>
+      </section>
+
+      <section class="screen" id="bracket">
+        <div class="panel-header">
+          <h2>Clasificados, llaves y campeón proyectado</h2>
+          <p>La plataforma calcula los clasificados por cada inscrito usando sus marcadores: top 2 de cada grupo más los 8 mejores terceros, y luego una llave editable hasta la final.</p>
+        </div>
+        <div class="panel-body grid">
+          <div id="qualifiedSummary"></div>
+          <div id="knockoutMatches" class="match-list"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
 
   <script>
-  // --- Datos de materiales y canecas ---
-  const MATERIALS = [
-    { key:'aluminum', label:'Lata Aluminio', color:'#FFC107', r:0.95, tip:'El aluminio puede reciclarse infinitas veces.' },
-    { key:'glass', label:'Botella Vidrio', color:'#00BCD4', r:0.90, tip:'El vidrio mantiene su calidad tras reciclarse.' },
-    { key:'pet', label:'Botella PET', color:'#4CAF50', r:0.80, tip:'Lava y aplasta las botellas PET.' },
-    { key:'cardboard', label:'Cartón', color:'#8D6E63', r:0.70, tip:'Evita que se moje: el cartón húmedo pierde valor.' },
-    { key:'steel', label:'Chatarra Acero', color:'#9E9E9E', r:0.75, tip:'El acero se separa con imanes.' },
-    { key:'tetrapak', label:'TetraPak', color:'#3F51B5', r:0.35, tip:'Busca puntos especializados para TetraPak.' },
-    { key:'pvc', label:'PVC', color:'#9C27B0', r:0.25, tip:'No mezclar con otros plásticos.' },
-    { key:'mlp', label:'Plástico Multicapa (MLP)', color:'#E91E63', r:0.10, tip:'Prefiere envases monomaterial.' },
-    { key:'eps', label:'Icopor (EPS)', color:'#FFFFFF', r:0.08, tip:'Voluminoso; intenta reutilizar/compactar.' },
-    { key:'organic', label:'Orgánico', color:'#43A047', r:0.00, tip:'Llévalo a compost/recogida orgánica.' },
-  ];
+    const STORAGE_KEY = 'pibes12-polla-mundialista-2026-v1';
+    const POINTS = { exact: 5, result: 3, diff: 1, qualified: 2, semi: 4, runnerUp: 8, champion: 12 };
+    const GROUPS = {
+      A: ['México', 'Sudáfrica', 'Corea del Sur', 'Chequia'],
+      B: ['Canadá', 'Suiza', 'Qatar', 'Bosnia y Herzegovina'],
+      C: ['Brasil', 'Marruecos', 'Haití', 'Escocia'],
+      D: ['Estados Unidos', 'Paraguay', 'Australia', 'Türkiye'],
+      E: ['Alemania', 'Curazao', 'Costa de Marfil', 'Ecuador'],
+      F: ['Países Bajos', 'Japón', 'Túnez', 'Suecia'],
+      G: ['Bélgica', 'Egipto', 'Irán', 'Nueva Zelanda'],
+      H: ['España', 'Cabo Verde', 'Arabia Saudita', 'Uruguay'],
+      I: ['Francia', 'Senegal', 'Noruega', 'Irak'],
+      J: ['Argentina', 'Argelia', 'Austria', 'Jordania'],
+      K: ['Portugal', 'Uzbekistán', 'Colombia', 'RD Congo'],
+      L: ['Inglaterra', 'Croacia', 'Ghana', 'Panamá']
+    };
 
-  const BINS = [
-    { key:'recyclable', label:'Reciclables', color:'#2E7D32', accepts:['aluminum','glass','pet','cardboard','steel','tetrapak'] },
-    { key:'nonrecyclable', label:'No reciclables', color:'#B71C1C', accepts:['mlp','eps','pvc'] },
-    { key:'organic', label:'Orgánicos', color:'#558B2F', accepts:['organic'] },
-  ];
+    const GROUP_DATES = ['2026-06-11','2026-06-12','2026-06-13','2026-06-14','2026-06-15','2026-06-16','2026-06-17','2026-06-18','2026-06-19','2026-06-20','2026-06-21','2026-06-22','2026-06-23','2026-06-24','2026-06-25','2026-06-26','2026-06-27'];
+    const KNOCKOUT_DATES = {
+      R32: ['2026-06-28','2026-06-29','2026-06-30','2026-07-01','2026-07-02','2026-07-03'],
+      R16: ['2026-07-04','2026-07-05','2026-07-06','2026-07-07'],
+      QF: ['2026-07-09','2026-07-10','2026-07-11'],
+      SF: ['2026-07-14','2026-07-15'],
+      THIRD: ['2026-07-18'],
+      FINAL: ['2026-07-19']
+    };
 
-  // --- Juego base en Canvas ---
-  const W = 1080, H = 608;
-  const canvas = document.getElementById('game');
-  const ctx = canvas.getContext('2d');
+    const state = loadState();
+    let matches = buildMatches();
+    let scores = [];
 
-  const state = {
-    player: { x: 80, y: 80, w: 28, h: 28, speed: 3.2 },
-    keys: {},
-    items: [],
-    carry: null,
-    bins: [],
-    score: 0,
-    combo: 1,
-    timeLeft: 120,
-    level: 1,
-    paused: false,
-    lastTip: 0,
-    tip: 'Recoge y clasifica. ¡Deposita bien!'
-  };
+    const $ = (id) => document.getElementById(id);
+    const els = {
+      participantName: $('participantName'), participantAlias: $('participantAlias'), addParticipant: $('addParticipant'), seedDemo: $('seedDemo'),
+      activeParticipant: $('activeParticipant'), participantList: $('participantList'), rankingBody: $('rankingBody'), predictionMatches: $('predictionMatches'),
+      officialMatches: $('officialMatches'), savePredictions: $('savePredictions'), saveOfficial: $('saveOfficial'), autoFillPredictions: $('autoFillPredictions'),
+      simulateToday: $('simulateToday'), clearData: $('clearData'), qualifiedSummary: $('qualifiedSummary'), knockoutMatches: $('knockoutMatches'),
+      totalPlayers: $('totalPlayers'), playedMatches: $('playedMatches'), lockedPredictions: $('lockedPredictions'), nextUpdate: $('nextUpdate'),
+      tournamentStatus: $('tournamentStatus'), toast: $('toast')
+    };
 
-  // Canecas al fondo
-  const binY = H - 100;
-  const binW = 260, binH = 80, margin = 30;
-  for (let i=0;i<BINS.length;i++) {
-    const x = margin + i*(binW+margin);
-    state.bins.push({ x, y: binY, w: binW, h: binH, def: BINS[i] });
-  }
-
-  function spawnItems(n=18) {
-    for (let i=0;i<n;i++) {
-      const def = MATERIALS[(Math.random()*MATERIALS.length)|0];
-      const x = 80 + Math.random()*(W-160);
-      const y = 80 + Math.random()*(H-220);
-      const dirty = Math.random()<0.18;
-      state.items.push({ x, y, w:22, h:22, def, dirty });
-    }
-  }
-  spawnItems(24);
-
-  // --- Input ---
-  addEventListener('keydown', e=>{ state.keys[e.key]=true; if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault(); });
-  addEventListener('keyup', e=>{ state.keys[e.key]=false; });
-
-  // --- Colisiones ---
-  function aabb(a,b){ return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y; }
-
-  // --- Lógica ---
-  let last = performance.now();
-  let secondAcc=0;
-  function loop(now){
-    const dt = Math.min(16, now-last); last = now; // ms
-    if (!state.paused) update(dt);
-    render();
-    requestAnimationFrame(loop);
-  }
-  requestAnimationFrame(loop);
-
-  function update(dt){
-    // Tiempo
-    secondAcc += dt; if (secondAcc>=1000) { secondAcc=0; state.timeLeft--; if (state.timeLeft<=0) endLevel(); }
-
-    // Movimiento
-    const p = state.player, s = p.speed;
-    if (state.keys['ArrowLeft']) p.x -= s; if (state.keys['ArrowRight']) p.x += s;
-    if (state.keys['ArrowUp']) p.y -= s; if (state.keys['ArrowDown']) p.y += s;
-    p.x = Math.max(6, Math.min(W-p.w-6, p.x));
-    p.y = Math.max(6, Math.min(H-p.h-6, p.y));
-
-    // Seguir objeto cargado
-    if (state.carry) { state.carry.x = p.x; state.carry.y = p.y - 30; }
-
-    // Recoger
-    if (!state.carry) {
-      for (let i=0;i<state.items.length;i++) {
-        const it = state.items[i];
-        if (aabb({x:p.x,y:p.y,w:p.w,h:p.h}, it)) { state.carry = it; state.items.splice(i,1); setTip(it.def.tip); break; }
+    function loadState() {
+      const fallback = { participants: [], activeParticipantId: null, official: {}, lastDailyUpdate: null };
+      try {
+        return { ...fallback, ...(JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}) };
+      } catch (_) {
+        return fallback;
       }
     }
 
-    // Depositar
-    if (state.carry) {
-      for (const bin of state.bins) {
-        if (aabb({x:p.x,y:p.y,w:p.w,h:p.h}, bin)) {
-          const ok = bin.def.accepts.includes(state.carry.def.key);
-          deposit(ok, bin.def.key);
-          break;
+    function saveState() {
+      state.lastDailyUpdate = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function buildMatches() {
+      const built = [];
+      const pairings = [[0,1],[2,3],[0,2],[3,1],[0,3],[1,2]];
+      let dateCursor = 0;
+      Object.entries(GROUPS).forEach(([group, teams]) => {
+        pairings.forEach(([a, b], i) => {
+          built.push({
+            id: `${group}${i + 1}`,
+            phase: 'Grupo', group, date: GROUP_DATES[dateCursor % GROUP_DATES.length],
+            home: teams[a], away: teams[b], label: `Grupo ${group}`
+          });
+          dateCursor += i % 2 === 1 ? 1 : 0;
+        });
+      });
+      return built;
+    }
+
+    function addParticipant(name, alias = '') {
+      const cleanName = name.trim();
+      if (!cleanName) return toast('Escribe el nombre del inscrito.');
+      const id = `p_${Date.now()}_${Math.random().toString(16).slice(2)}`;
+      state.participants.push({ id, name: cleanName, alias: alias.trim(), predictions: {}, knockout: {} });
+      state.activeParticipantId = id;
+      saveState();
+      renderAll();
+      toast(`${cleanName} quedó inscrito en la polla.`);
+    }
+
+    function activeParticipant() {
+      return state.participants.find(p => p.id === state.activeParticipantId) || state.participants[0] || null;
+    }
+
+    function scoreOf(matchId, source) {
+      const raw = source?.[matchId];
+      if (!raw || raw.home === '' || raw.away === '' || raw.home === undefined || raw.away === undefined) return null;
+      return { home: Number(raw.home), away: Number(raw.away) };
+    }
+
+    function outcome(score) {
+      if (!score) return null;
+      return score.home === score.away ? 'D' : (score.home > score.away ? 'H' : 'A');
+    }
+
+    function diff(score) {
+      return score ? score.home - score.away : null;
+    }
+
+    function pointsForMatch(pred, real) {
+      if (!pred || !real) return { points: 0, exact: 0, result: 0 };
+      let points = 0, exact = 0, result = 0;
+      if (pred.home === real.home && pred.away === real.away) {
+        points += POINTS.exact;
+        exact = 1;
+      }
+      if (outcome(pred) === outcome(real)) {
+        points += POINTS.result;
+        result = 1;
+      }
+      if (diff(pred) === diff(real)) points += POINTS.diff;
+      return { points, exact, result };
+    }
+
+    function groupTable(source) {
+      const tables = {};
+      Object.keys(GROUPS).forEach(group => {
+        tables[group] = GROUPS[group].map(team => ({ team, group, pts: 0, gf: 0, ga: 0, gd: 0, pos: 0 }));
+      });
+      matches.forEach(match => {
+        const s = scoreOf(match.id, source);
+        if (!s) return;
+        const home = tables[match.group].find(row => row.team === match.home);
+        const away = tables[match.group].find(row => row.team === match.away);
+        home.gf += s.home; home.ga += s.away; home.gd = home.gf - home.ga;
+        away.gf += s.away; away.ga += s.home; away.gd = away.gf - away.ga;
+        if (s.home > s.away) home.pts += 3;
+        else if (s.home < s.away) away.pts += 3;
+        else { home.pts += 1; away.pts += 1; }
+      });
+      Object.keys(tables).forEach(group => {
+        tables[group].sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf || a.team.localeCompare(b.team));
+        tables[group].forEach((row, index) => row.pos = index + 1);
+      });
+      return tables;
+    }
+
+    function qualifiedTeams(source) {
+      const tables = groupTable(source);
+      const automatic = [];
+      const thirds = [];
+      Object.values(tables).forEach(rows => {
+        automatic.push(rows[0], rows[1]);
+        thirds.push(rows[2]);
+      });
+      thirds.sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf || a.team.localeCompare(b.team));
+      return { tables, teams: [...automatic, ...thirds.slice(0, 8)], thirds: thirds.slice(0, 8) };
+    }
+
+    function buildKnockoutFor(participant) {
+      if (!participant) return [];
+      if (!matches.every(match => scoreOf(match.id, participant.predictions))) return [];
+      const q = qualifiedTeams(participant.predictions).teams.map(row => row.team);
+      const rounds = [];
+      const r32 = Array.from({ length: 16 }, (_, i) => ({ id: `R32_${i}`, phase: 'Ronda de 32', date: KNOCKOUT_DATES.R32[i % KNOCKOUT_DATES.R32.length], home: q[i], away: q[31 - i] }));
+      rounds.push(...resolveRound(participant, r32, 'R32'));
+      const r16Seeds = winnersFrom(rounds.filter(m => m.key.startsWith('R32')));
+      const r16 = pairSeeds(r16Seeds, 'R16', 'Octavos de final', KNOCKOUT_DATES.R16);
+      rounds.push(...resolveRound(participant, r16, 'R16'));
+      const qfSeeds = winnersFrom(rounds.filter(m => m.key.startsWith('R16')));
+      const qf = pairSeeds(qfSeeds, 'QF', 'Cuartos de final', KNOCKOUT_DATES.QF);
+      rounds.push(...resolveRound(participant, qf, 'QF'));
+      const sfSeeds = winnersFrom(rounds.filter(m => m.key.startsWith('QF')));
+      const sf = pairSeeds(sfSeeds, 'SF', 'Semifinales', KNOCKOUT_DATES.SF);
+      rounds.push(...resolveRound(participant, sf, 'SF'));
+      const finalists = winnersFrom(rounds.filter(m => m.key.startsWith('SF')));
+      const semiLosers = losersFrom(rounds.filter(m => m.key.startsWith('SF')));
+      rounds.push(...resolveRound(participant, [{ id: 'THIRD_0', phase: 'Tercer puesto', date: KNOCKOUT_DATES.THIRD[0], home: semiLosers[0] || 'Perdedor SF 1', away: semiLosers[1] || 'Perdedor SF 2' }], 'THIRD'));
+      rounds.push(...resolveRound(participant, [{ id: 'FINAL_0', phase: 'Final', date: KNOCKOUT_DATES.FINAL[0], home: finalists[0] || 'Ganador SF 1', away: finalists[1] || 'Ganador SF 2' }], 'FINAL'));
+      return rounds;
+    }
+
+    function pairSeeds(seeds, prefix, phase, dates) {
+      return Array.from({ length: Math.floor(seeds.length / 2) }, (_, i) => ({
+        id: `${prefix}_${i}`, phase, date: dates[i % dates.length], home: seeds[i * 2], away: seeds[i * 2 + 1]
+      }));
+    }
+
+    function resolveRound(participant, roundMatches, prefix) {
+      return roundMatches.map((match, index) => {
+        const key = `${prefix}_${index}`;
+        const saved = participant.knockout?.[key];
+        const homeGoals = saved?.home ?? '';
+        const awayGoals = saved?.away ?? '';
+        let winner = saved?.winner || '';
+        let loser = '';
+        if (homeGoals !== '' && awayGoals !== '') {
+          if (Number(homeGoals) > Number(awayGoals)) { winner = match.home; loser = match.away; }
+          else if (Number(homeGoals) < Number(awayGoals)) { winner = match.away; loser = match.home; }
+          else if (!winner) winner = match.home;
+          loser = winner === match.home ? match.away : match.home;
         }
+        return { ...match, key, homeGoals, awayGoals, winner, loser };
+      });
+    }
+
+    function winnersFrom(roundMatches) { return roundMatches.map(m => m.winner || m.home).filter(Boolean); }
+    function losersFrom(roundMatches) { return roundMatches.map(m => m.loser || m.away).filter(Boolean); }
+
+    function participantSummary(participant) {
+      const officialGroupComplete = matches.every(match => scoreOf(match.id, state.official));
+      const realQ = officialGroupComplete ? qualifiedTeams(state.official).teams.map(row => row.team) : [];
+      const predQ = matches.every(match => scoreOf(match.id, participant.predictions)) ? qualifiedTeams(participant.predictions).teams.map(row => row.team) : [];
+      const knockout = buildKnockoutFor(participant);
+      const realKnockout = knockoutFromOfficial();
+      const finalPick = knockout.find(m => m.key === 'FINAL_0');
+      const stats = { points: 0, exact: 0, result: 0, qualified: 0, champion: false, runnerUp: false, semi: 0 };
+      matches.forEach(match => {
+        const p = scoreOf(match.id, participant.predictions);
+        const r = scoreOf(match.id, state.official);
+        const earned = pointsForMatch(p, r);
+        stats.points += earned.points;
+        stats.exact += earned.exact;
+        stats.result += earned.result;
+      });
+      predQ.forEach(team => {
+        if (realQ.includes(team)) { stats.points += POINTS.qualified; stats.qualified += 1; }
+      });
+      const predictedSemis = winnersFrom(knockout.filter(m => m.key.startsWith('QF')));
+      predictedSemis.forEach(team => {
+        if (realKnockout.semis.includes(team)) { stats.points += POINTS.semi; stats.semi += 1; }
+      });
+      if (finalPick?.winner && realKnockout.champion && finalPick.winner === realKnockout.champion) {
+        stats.points += POINTS.champion; stats.champion = true;
+      }
+      const predictedRunnerUp = finalPick?.winner === finalPick?.home ? finalPick?.away : finalPick?.home;
+      if (predictedRunnerUp && realKnockout.runnerUp && predictedRunnerUp === realKnockout.runnerUp) {
+        stats.points += POINTS.runnerUp; stats.runnerUp = true;
+      }
+      return stats;
+    }
+
+    function knockoutFromOfficial() {
+      const semis = Object.values(state.official.qualifiedToSemi || {});
+      return { champion: state.official.champion || '', runnerUp: state.official.runnerUp || '', semis };
+    }
+
+    function calculateScores() {
+      scores = state.participants.map(p => ({ participant: p, ...participantSummary(p) }))
+        .sort((a, b) => b.points - a.points || b.exact - a.exact || a.participant.name.localeCompare(b.participant.name));
+    }
+
+    function renderAll() {
+      calculateScores();
+      renderAdmin();
+      renderRanking();
+      renderPredictions();
+      renderOfficial();
+      renderBracket();
+      renderTournamentClock();
+    }
+
+    function renderAdmin() {
+      els.activeParticipant.innerHTML = state.participants.map(p => `<option value="${p.id}">${escapeHtml(p.name)}${p.alias ? ` (${escapeHtml(p.alias)})` : ''}</option>`).join('');
+      if (activeParticipant()) els.activeParticipant.value = activeParticipant().id;
+      els.participantList.innerHTML = state.participants.length ? state.participants.map(p => `
+        <div class="person">
+          <span class="avatar">${escapeHtml(initials(p.name))}</span>
+          <div><strong>${escapeHtml(p.name)}</strong><div class="mini">${p.alias ? `Alias: ${escapeHtml(p.alias)} · ` : ''}${Object.keys(p.predictions || {}).length} pronósticos</div></div>
+          <button class="btn danger" data-remove="${p.id}" title="Eliminar">×</button>
+        </div>`).join('') : '<div class="empty">Aún no hay inscritos. Carga la demo o inscribe al primer pibe.</div>';
+      document.querySelectorAll('[data-remove]').forEach(btn => btn.onclick = () => removeParticipant(btn.dataset.remove));
+    }
+
+    function renderRanking() {
+      els.totalPlayers.textContent = state.participants.length;
+      els.playedMatches.textContent = Object.values(state.official).filter(v => v && typeof v === 'object' && 'home' in v && v.home !== '').length;
+      els.lockedPredictions.textContent = state.participants.reduce((sum, p) => sum + Object.keys(p.predictions || {}).length, 0);
+      els.rankingBody.innerHTML = scores.length ? scores.map((row, index) => `
+        <tr>
+          <td><span class="rank">${index + 1}</span></td>
+          <td><strong>${escapeHtml(row.participant.name)}</strong><div class="mini">${escapeHtml(row.participant.alias || 'Los Pibes de la 12')}</div></td>
+          <td><strong>${row.points}</strong></td>
+          <td>${row.exact}</td>
+          <td>${row.result}</td>
+          <td>${row.qualified}</td>
+          <td>${row.champion ? '<span class="pill ok">Acertado</span>' : '<span class="pill">Pendiente</span>'}</td>
+        </tr>`).join('') : '<tr><td colspan="7"><div class="empty">Inscríbete para comenzar la competencia.</div></td></tr>';
+    }
+
+    function renderPredictions() {
+      const p = activeParticipant();
+      if (!p) { els.predictionMatches.innerHTML = '<div class="empty">Primero agrega un inscrito.</div>'; return; }
+      els.predictionMatches.innerHTML = matches.map(match => renderMatchInput(match, p.predictions, 'pred')).join('');
+      bindMatchInputs('pred', p.predictions);
+    }
+
+    function renderOfficial() {
+      els.officialMatches.innerHTML = matches.map(match => renderMatchInput(match, state.official, 'off')).join('') + renderOfficialFinals();
+      bindMatchInputs('off', state.official);
+      document.querySelectorAll('[data-official-extra]').forEach(input => input.oninput = () => {
+        state.official[input.dataset.officialExtra] = input.value;
+      });
+      document.querySelectorAll('[data-official-semi]').forEach(input => input.oninput = () => {
+        state.official.qualifiedToSemi = state.official.qualifiedToSemi || {};
+        state.official.qualifiedToSemi[input.dataset.officialSemi] = input.value;
+      });
+    }
+
+    function renderMatchInput(match, source, prefix) {
+      const current = scoreOf(match.id, source) || { home: '', away: '' };
+      return `<article class="match">
+        <div class="team"><span class="pill ${match.phase === 'Grupo' ? '' : 'warn'}">${match.label || match.phase}</span><strong>${escapeHtml(match.home)}</strong><span class="mini">${formatDate(match.date)}</span></div>
+        <div class="score-inputs">
+          <input type="number" min="0" max="20" data-${prefix}-match="${match.id}" data-side="home" value="${current.home}" aria-label="Goles ${escapeHtml(match.home)}" />
+          <strong>–</strong>
+          <input type="number" min="0" max="20" data-${prefix}-match="${match.id}" data-side="away" value="${current.away}" aria-label="Goles ${escapeHtml(match.away)}" />
+        </div>
+        <div class="team right"><span class="pill">${escapeHtml(match.phase)}</span><strong>${escapeHtml(match.away)}</strong><span class="mini">ID ${match.id}</span></div>
+      </article>`;
+    }
+
+    function bindMatchInputs(prefix, target) {
+      document.querySelectorAll(`[data-${prefix}-match]`).forEach(input => {
+        input.oninput = () => {
+          const id = input.dataset[`${prefix}Match`];
+          const side = input.dataset.side;
+          target[id] = target[id] || { home: '', away: '' };
+          target[id][side] = input.value === '' ? '' : Math.max(0, Number(input.value));
+        };
+      });
+    }
+
+    function renderOfficialFinals() {
+      const semis = state.official.qualifiedToSemi || {};
+      return `<div class="phase-title"><h3>Premios finales oficiales</h3><span class="mini">Opcional al cerrar el Mundial</span></div>
+        <div class="grid two">
+          <div class="field"><label>Semifinalista oficial 1</label><input data-official-semi="semi1" value="${escapeHtml(semis.semi1 || '')}" placeholder="Ej: Argentina" /></div>
+          <div class="field"><label>Semifinalista oficial 2</label><input data-official-semi="semi2" value="${escapeHtml(semis.semi2 || '')}" placeholder="Ej: Brasil" /></div>
+          <div class="field"><label>Semifinalista oficial 3</label><input data-official-semi="semi3" value="${escapeHtml(semis.semi3 || '')}" placeholder="Ej: España" /></div>
+          <div class="field"><label>Semifinalista oficial 4</label><input data-official-semi="semi4" value="${escapeHtml(semis.semi4 || '')}" placeholder="Ej: Francia" /></div>
+          <div class="field"><label>Campeón oficial</label><input data-official-extra="champion" value="${escapeHtml(state.official.champion || '')}" placeholder="Ej: Argentina" /></div>
+          <div class="field"><label>Subcampeón oficial</label><input data-official-extra="runnerUp" value="${escapeHtml(state.official.runnerUp || '')}" placeholder="Ej: Brasil" /></div>
+        </div>`;
+    }
+
+    function renderBracket() {
+      const p = activeParticipant();
+      if (!p) { els.qualifiedSummary.innerHTML = '<div class="empty">Primero agrega un inscrito.</div>'; els.knockoutMatches.innerHTML = ''; return; }
+      const completedGroups = matches.every(match => scoreOf(match.id, p.predictions));
+      const q = qualifiedTeams(p.predictions);
+      els.qualifiedSummary.innerHTML = Object.entries(q.tables).map(([group, rows]) => `
+        <div class="phase-title"><h3>Grupo ${group}</h3><span class="pill ok">Clasifican ${rows.slice(0,2).map(r => escapeHtml(r.team)).join(' y ')}</span></div>
+        <div style="overflow:auto; border-radius:16px; border:1px solid rgba(255,255,255,.1);"><table><thead><tr><th>Pos</th><th>Equipo</th><th>Pts</th><th>DG</th><th>GF</th></tr></thead><tbody>
+        ${rows.map(r => `<tr><td>${r.pos}</td><td>${escapeHtml(r.team)}</td><td>${r.pts}</td><td>${r.gd}</td><td>${r.gf}</td></tr>`).join('')}
+        </tbody></table></div>`).join('');
+
+      const ko = buildKnockoutFor(p);
+      if (!completedGroups || !ko.length) { els.knockoutMatches.innerHTML = '<div class="empty">Completa o autollena los 72 pronósticos de grupos para generar la llave.</div>'; return; }
+      let currentPhase = '';
+      els.knockoutMatches.innerHTML = ko.map(match => {
+        const title = currentPhase !== match.phase ? (currentPhase = match.phase, `<div class="phase-title"><h3>${match.phase}</h3><span class="mini">${formatDate(match.date)}</span></div>`) : '';
+        return title + `<article class="match">
+          <div class="team"><strong>${escapeHtml(match.home)}</strong><span class="mini">${formatDate(match.date)}</span></div>
+          <div class="score-inputs">
+            <input type="number" min="0" max="20" data-ko="${match.key}" data-side="home" value="${match.homeGoals}" />
+            <strong>–</strong>
+            <input type="number" min="0" max="20" data-ko="${match.key}" data-side="away" value="${match.awayGoals}" />
+          </div>
+          <div class="team right"><strong>${escapeHtml(match.away)}</strong><span class="pill ${match.winner ? 'ok' : ''}">Ganador: ${escapeHtml(match.winner || 'pendiente')}</span></div>
+        </article>`;
+      }).join('');
+      document.querySelectorAll('[data-ko]').forEach(input => input.oninput = () => {
+        p.knockout[input.dataset.ko] = p.knockout[input.dataset.ko] || {};
+        p.knockout[input.dataset.ko][input.dataset.side] = input.value === '' ? '' : Math.max(0, Number(input.value));
+        saveState();
+        renderAll();
+      });
+    }
+
+    function removeParticipant(id) {
+      const person = state.participants.find(p => p.id === id);
+      state.participants = state.participants.filter(p => p.id !== id);
+      state.activeParticipantId = state.participants[0]?.id || null;
+      saveState();
+      renderAll();
+      toast(`${person?.name || 'Inscrito'} eliminado.`);
+    }
+
+    function seedDemo() {
+      if (!state.participants.length) {
+        ['Pipe', 'Nico', 'Mauro', 'Cami'].forEach((name, i) => addParticipant(name, `Pibe ${i + 1}`));
+      }
+      state.participants.forEach((p, pi) => {
+        matches.forEach((m, mi) => {
+          if (!p.predictions[m.id]) p.predictions[m.id] = { home: (mi + pi) % 4, away: (mi + pi + 1) % 3 };
+        });
+        p.knockout = p.knockout || {};
+      });
+      state.activeParticipantId = state.participants[0]?.id;
+      saveState();
+      renderAll();
+      toast('Demo cargada con participantes y marcadores base.');
+    }
+
+    function autoFillPredictions() {
+      const p = activeParticipant();
+      if (!p) return toast('Agrega un inscrito antes de autollenar.');
+      matches.forEach((m, i) => {
+        p.predictions[m.id] = p.predictions[m.id] || { home: i % 3, away: (i + 1) % 3 };
+      });
+      saveState();
+      renderAll();
+      toast('Pronósticos pendientes autollenados. Puedes editarlos.');
+    }
+
+    function simulateToday() {
+      const today = new Date();
+      matches.forEach((m, i) => {
+        if (new Date(`${m.date}T23:59:59`) <= today && !scoreOf(m.id, state.official)) {
+          state.official[m.id] = { home: (i + 2) % 4, away: (i + 1) % 3 };
+        }
+      });
+      saveState();
+      renderAll();
+      toast('Se simularon marcadores para probar la actualización diaria.');
+    }
+
+    function dailyRefresh() {
+      const todayKey = new Date().toISOString().slice(0,10);
+      const lastKey = state.lastDailyUpdate?.slice(0,10);
+      if (todayKey !== lastKey) {
+        saveState();
+        renderAll();
+        toast('Tabla actualizada automáticamente para el día de hoy.');
       }
     }
-  }
 
-  function setTip(t){ state.tip = t; state.lastTip = performance.now(); }
-
-  function deposit(correct, binKey){
-    const def = state.carry.def; const dirty = state.carry.dirty;
-    let base = Math.round(def.r*100);
-    if (dirty && binKey!=='organic' && correct) base = Math.round(base*0.4);
-    const delta = correct ? Math.max(1, Math.round(base*state.combo)) : -30;
-    state.score += delta;
-    state.combo = correct ? Math.min(5, state.combo+0.25) : 1;
-    setTip((correct?'+':'')+delta + (correct? ' ✅ Bien clasificado':' ❌ Contenedor incorrecto'));
-    // Liberar y reponer
-    state.carry = null;
-    setTimeout(()=>spawnItems(1), 350);
-  }
-
-  function endLevel(){
-    state.paused = true;
-    setTip(`Nivel ${state.level} finalizado. Puntaje ${state.score}. Pulsa Reiniciar para repetir.`);
-  }
-
-  // --- Render ---
-  function render(){
-    // Fondo y cuadricula
-    ctx.clearRect(0,0,W,H);
-    ctx.fillStyle = '#0f172a'; ctx.fillRect(0,0,W,H);
-    ctx.strokeStyle = '#1b2a44'; ctx.lineWidth=1;
-    for (let x=0;x<W;x+=32){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
-    for (let y=0;y<H;y+=32){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
-
-    // Canecas
-    for (const b of state.bins){
-      ctx.fillStyle = b.def.color; ctx.strokeStyle = '#000'; ctx.lineWidth=2;
-      roundRect(ctx, b.x, b.y, b.w, b.h, 10, true, true);
-      ctx.fillStyle = '#e9eefc'; ctx.font = '16px system-ui'; ctx.textAlign='center';
-      ctx.fillText(b.def.label, b.x+b.w/2, b.y+b.h-10);
+    function renderTournamentClock() {
+      const now = new Date();
+      const tomorrow = new Date(now); tomorrow.setDate(tomorrow.getDate() + 1); tomorrow.setHours(0,0,0,0);
+      const ms = tomorrow - now;
+      const hours = String(Math.floor(ms / 36e5)).padStart(2, '0');
+      const mins = String(Math.floor((ms % 36e5) / 6e4)).padStart(2, '0');
+      els.nextUpdate.textContent = `${hours}:${mins}`;
+      const start = new Date('2026-06-11T00:00:00');
+      const end = new Date('2026-07-19T23:59:59');
+      els.tournamentStatus.textContent = now < start ? 'El Mundial inicia el 11 de junio de 2026.' : (now > end ? 'Mundial finalizado: revisa campeón y premios.' : 'Mundial en curso: actualiza resultados cada jornada.');
     }
 
-    // Items
-    for (const it of state.items){
-      ctx.fillStyle = it.def.color; ctx.strokeStyle = '#000'; ctx.lineWidth=2;
-      roundRect(ctx, it.x, it.y, it.w, it.h, 6, true, true);
-      if (it.dirty){ ctx.fillStyle = 'rgba(250,128,114,0.9)'; ctx.beginPath(); ctx.arc(it.x+it.w/2, it.y-6, 5, 0, Math.PI*2); ctx.fill(); }
+    function formatDate(date) {
+      return new Intl.DateTimeFormat('es-CO', { weekday: 'short', day: '2-digit', month: 'short' }).format(new Date(`${date}T12:00:00`));
     }
 
-    // Player
-    const p = state.player;
-    ctx.fillStyle = '#FFEB3B'; ctx.strokeStyle = '#000'; ctx.lineWidth=2;
-    roundRect(ctx, p.x, p.y, p.w, p.h, 6, true, true);
+    function initials(name) { return name.split(/\s+/).map(part => part[0]).join('').slice(0,2).toUpperCase(); }
+    function escapeHtml(value) { return String(value ?? '').replace(/[&<>'"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#39;', '"':'&quot;' }[ch])); }
 
-    // HUD
-    ctx.fillStyle = 'rgba(0,0,0,0.35)'; roundRect(ctx, W-260, 14, 240, 100, 8, true, false);
-    ctx.fillStyle = '#cdd7ee'; ctx.font = '14px monospace'; ctx.textAlign='left';
-    ctx.fillText(`Nivel: ${state.level}`, W-248, 36);
-    ctx.fillText(`Tiempo: ${Math.max(0,state.timeLeft)}s`, W-248, 56);
-    ctx.fillText(`Puntaje: ${state.score}`, W-248, 76);
-    ctx.fillText(`Combo: x${state.combo.toFixed(1)}`, W-248, 96);
-
-    // TIP
-    if (performance.now() - state.lastTip < 4000){
-      ctx.fillStyle = '#cdd7ee'; ctx.font = '16px system-ui'; ctx.textAlign='left';
-      ctx.fillText('TIP: ' + state.tip, 18, 30);
+    let toastTimer;
+    function toast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2600);
     }
-  }
 
-  function roundRect(ctx, x, y, w, h, r, fill, stroke){
-    if (w<2*r) r=w/2; if (h<2*r) r=h/2;
-    ctx.beginPath();
-    ctx.moveTo(x+r,y);
-    ctx.arcTo(x+w,y,x+w,y+h,r);
-    ctx.arcTo(x+w,y+h,x,y+h,r);
-    ctx.arcTo(x,y+h,x,y,r);
-    ctx.arcTo(x,y,x+w,y,r);
-    ctx.closePath();
-    if (fill) ctx.fill(); if (stroke) ctx.stroke();
-  }
+    document.querySelectorAll('.tab').forEach(tab => tab.onclick = () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      tab.classList.add('active');
+      $(tab.dataset.tab).classList.add('active');
+      renderAll();
+    });
 
-  // Botones
-  document.getElementById('btnPause').onclick = () => {
-    state.paused = !state.paused;
-    document.getElementById('btnPause').textContent = state.paused? 'Reanudar':'Pausar';
-  };
-  document.getElementById('btnRestart').onclick = () => {
-    state.score=0; state.combo=1; state.timeLeft=120; state.level=1; state.items.length=0; state.carry=null; spawnItems(24); state.paused=false; setTip('¡Vamos de nuevo!');
-    document.getElementById('btnPause').textContent='Pausar';
-  };
+    els.addParticipant.onclick = () => {
+      addParticipant(els.participantName.value, els.participantAlias.value);
+      els.participantName.value = '';
+      els.participantAlias.value = '';
+    };
+    els.participantName.addEventListener('keydown', e => { if (e.key === 'Enter') els.addParticipant.click(); });
+    els.seedDemo.onclick = seedDemo;
+    els.activeParticipant.onchange = () => { state.activeParticipantId = els.activeParticipant.value; saveState(); renderAll(); };
+    els.savePredictions.onclick = () => { saveState(); renderAll(); toast('Pronósticos guardados y llave recalculada.'); };
+    els.saveOfficial.onclick = () => { saveState(); renderAll(); toast('Resultados oficiales guardados. Tabla actualizada.'); };
+    els.autoFillPredictions.onclick = autoFillPredictions;
+    els.simulateToday.onclick = simulateToday;
+    els.clearData.onclick = () => {
+      localStorage.removeItem(STORAGE_KEY);
+      Object.assign(state, { participants: [], activeParticipantId: null, official: {}, lastDailyUpdate: null });
+      renderAll();
+      toast('Datos locales borrados.');
+    };
 
+    dailyRefresh();
+    renderAll();
+    setInterval(() => { dailyRefresh(); renderTournamentClock(); }, 60_000);
   </script>
 </body>
 </html>
